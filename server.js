@@ -18,6 +18,12 @@ app.get('/health', (req, res) => {
 
 app.use('/api/auth', authRoutes);
 
+const categoryRoutes = require('./routes/categoryRoutes');
+const claimRoutes = require('./routes/claimRoutes');
+// ...
+app.use('/api/categories', categoryRoutes);
+app.use('/api/claims', claimRoutes);
+
 app.use((err, req, res, next) => {
   console.error(err);
   const status = err.status || 500;
