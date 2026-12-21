@@ -164,6 +164,23 @@ const updateClaimStatus = async (req, res, next) => {
   }
 };
 
+const listMyClaims = async (req, res, next) => {
+  try {
+    const claims = await FactCheckRequest.findAll({
+      where: { userId: req.user.id },
+      include: [
+        { model: NewsCategory, as: 'category', attributes: ['id', 'name'] },
+        { model: AiVerificationResult, as: 'verificationResult' },
+      ],
+      order: [['createdAt', 'DESC']],
+    });
+
+    return res.status(200).json({ success: true, data: claims });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   listClaims,
   getClaimById,
