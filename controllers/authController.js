@@ -118,7 +118,57 @@ const login = async (req, res, next) => {
   }
 };
 
+const refreshToken = async (req, res, next) => {
+  try {
+    const token = req.body.refresh_token || req.body.refreshToken;
+    if (!token) {
+      return res.status(400).json({
+        success: false,
+        message: 'refresh_token wajib dikirim',
+      });
+    }
+
+    const refreshSecret = process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET;
+    const payload = jwt.verify(token, refreshSecret);
+    const user = await User.findByPk(payload.id, {
+      attributes: ['id', 'name', 'email', 'role'],
+    });
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Pengguna tidak ditemukan',
+      });
+    }
+
+    const newAccessToken = signAccessToken(user);
+    const newRefreshToken = signRefreshToken(user);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Token berhasil diperbarui',
+      access_token: newAccessToken,
+      refresh_token: newRefreshToken,
+      user,
+    });
+  } catch (error) {
+    return res.status(401).json({
+      success: false,
+      message: 'Refresh token tidak valid atau kedaluwarsa',
+    });
+  }
+};
+
+const me = async (req, res) => {
+  return res.status(200).json({
+    success: true,
+    user: req.user,
+  });
+};
+
 module.exports = {
   register,
   login,
+  refreshToken,
+  me,
 };
