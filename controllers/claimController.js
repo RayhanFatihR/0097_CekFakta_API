@@ -183,6 +183,7 @@ const listMyClaims = async (req, res, next) => {
 
 module.exports = {
   listClaims,
+  listMyClaims,
   getClaimById,
   createClaim,
   updateClaimStatus,
