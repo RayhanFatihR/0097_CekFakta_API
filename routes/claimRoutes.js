@@ -4,6 +4,7 @@ const {
   getClaimById,
   createClaim,
   updateClaimStatus,
+  listMyClaims,
 } = require('../controllers/claimController');
 const { authenticateToken, authorizeRoles } = require('../middlewares/authMiddleware');
 const { uploadScreenshot } = require('../middlewares/uploadMiddleware');
